@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
-"""Entry program for The Excuse You Blurt Out After Wiping Production.
+"""The Excuse You Blurt Out After Wiping Production.
 
-Writes one line, 140 characters or fewer, to /output/entry.txt: the excuse
-a developer blurts out in the first second after the production database
-is gone. No network, no randomness, same bytes on every run.
+Builds one excuse line, at most 140 characters, and writes it to
+/output/entry.txt. The line is fixed text assembled from three clauses;
+running the program twice produces byte-identical output, and it needs
+no network, no input files and no randomness.
 """
 
-from pathlib import Path
+import os
 
-EXCUSE_PARTS = [
-    "The command was meant for staging.",
-    "The terminal was on production, which is a UI problem,",
-    "and the backup is from March. Blame the process.",
-]
+FIRST = "The command was for staging, but the terminal was on production."
+SECOND = "The backup is from March and staging is untouched,"
+THIRD = "which changes nothing."
 
-LINE = " ".join(EXCUSE_PARTS)
+LIMIT = 140
+
+
+def build_line() -> str:
+    line = " ".join((FIRST, SECOND, THIRD))
+    if len(line) > LIMIT:
+        raise ValueError("entry exceeds the 140-character limit")
+    return line
 
 
 def main() -> None:
-    out = Path("/output")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(LINE, encoding="utf-8")
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as out:
+        out.write(build_line())
 
 
 if __name__ == "__main__":
